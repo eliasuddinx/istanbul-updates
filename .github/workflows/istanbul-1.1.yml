@@ -1,0 +1,23 @@
+name: Publish Istanbul Gold 1.1
+on:
+  push:
+    branches: [main]
+    paths: ['IstanbulGold-1.1.apk.b64']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the signed package
+        run: |
+          base64 --decode IstanbulGold-1.1.apk.b64 > IstanbulGold-1.1.apk
+          echo '170de04cd936ea5c3e4c37682d429e79b6576271827c047ee1e9a6d85123bca1  IstanbulGold-1.1.apk' | sha256sum -c -
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v1.1 IstanbulGold-1.1.apk --target "$GITHUB_SHA" --latest --title 'Istanbul Gold 1.1' --notes 'Compact tablet layout, time picker and grouped floor tools. Bookings stay on the device. Use Add request in the waiting list. Export a backup before updating.'
