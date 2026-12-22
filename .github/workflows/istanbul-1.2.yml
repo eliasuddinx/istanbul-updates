@@ -1,0 +1,23 @@
+name: Publish Istanbul Gold 1.2
+on:
+  push:
+    branches: [main]
+    paths: ['IstanbulGold-1.2.apk.b64']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the signed package
+        run: |
+          base64 --decode IstanbulGold-1.2.apk.b64 > IstanbulGold-1.2.apk
+          echo '7adfb07ffc21502112c0845bee8eab258c7ebfccaaffb6f1b61974d852ad5e60  IstanbulGold-1.2.apk' | sha256sum -c -
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v1.2 IstanbulGold-1.2.apk --target "$GITHUB_SHA" --latest --title 'Istanbul Gold 1.2' --notes 'Animated switches, button feedback and sliding time and area selections. Bookings stay on the device. Use Add request in the waiting list. Export a backup before updating.'
